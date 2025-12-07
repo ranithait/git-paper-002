@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="si-en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multimedia Competency Quiz (60 Questions) | බහුමාධ්‍ය නිපුණතා ප්‍රශ්නාවලිය</title>
+    <style>
+        /* --- CSS Styling (Start) --- */
+        :root {
+            --theme-primary: #3498db; /* Default Blue */
+            --theme-secondary: #2ecc71; /* Green */
+            --theme-accent: #f39c12; /* Yellow/Orange */
+            --bg-light: #fdf5e6; /* Soft cream background for teddy bear theme */
+            --bg-white: #ffffff;
+            --text-dark: #2c3e50;
+            --border-radius: 8px;
+            --glow-color: var(--theme-accent); /* Glow color from accent */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-light);
+            /* Teddy Bear Emoji Background: Using an SVG data URI for a repeating emoji */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ctext x='0' y='30' font-size='25'%3E%F0%9F%90%BB%3C/text%3E%3C/svg%3E");
+            background-repeat: repeat;
+            color: var(--text-dark);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+            overflow-x: hidden; /* Prevent horizontal scroll from bouncing balls */
+            position: relative; /* For absolute positioning of balls */
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: var(--bg-white);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            position: relative; /* To keep container above balls */
+            z-index: 10;
+        }
+
+        /* --- Header and Controls --- */
+        #header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--theme-primary);
+            padding-bottom: 10px;
+        }
+
+        #header-bar h1 {
+            color: var(--theme-primary);
+            font-size: 1.8em;
+            margin: 0;
+        }
+        
+        #creator-info {
+            font-size: 0.9em;
+            color: #7f8c8d;
+            text-align: right;
+            border-left: 2px solid var(--theme-accent);
+            padding-left: 10px;
+        }
+        
+        #user-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            padding: 15px;
+            background-color: #f4f4f4;
+            border-radius: var(--border-radius);
+            align-items: center;
+        }
+        
+        #user-controls label {
+            font-weight: bold;
+            color: var(--text-dark);
+        }
+        
+        #user-controls input[type="text"] {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 250px;
+        }
+        
+        /* --- Buttons --- */
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            margin-top: 5px;
+        }
+        
+        .btn-primary {
+            background-color: var(--theme-primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: color-mix(in srgb, var(--theme-primary) 80%, black);
+        }
+
+        .btn-secondary {
+            background-color: var(--theme-accent);
+            color: var(--text-dark);
+        }
+        .btn-secondary:hover {
+            background-color: color-mix(in srgb, var(--theme-accent) 80%, black);
+            color: white;
+        }
+
+        .btn-toggle {
+            background-color: var(--theme-secondary);
+            color: white;
+        }
+        .btn-toggle:hover {
+            background-color: color-mix(in srgb, var(--theme-secondary) 80%, black);
+        }
+
+        /* --- Question Layout --- */
+        .question-section {
+            margin-top: 25px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            background: linear-gradient(135deg, var(--bg-light), var(--bg-white)); /* Gradient background */
+            transition: box-shadow 0.3s ease-in-out; /* Glow transition */
+        }
+        
+        .question-section:hover:not(.submitted) { /* Glow only when not submitted */
+            box-shadow: 0 0 15px var(--glow-color); /* Glow effect */
+        }
+
+        .question-text {
+            font-weight: bold;
+            color: var(--theme-primary);
+            margin-bottom: 10px;
+        }
+        
+        .options-group label {
+            display: block;
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 4px;
+            cursor: pointer;
+            background-color: #f4f4f4;
+            transition: background-color 0.15s;
+        }
+        .options-group label:hover {
+            background-color: #e9e9e9;
+        }
+
+        .options-group input[type="radio"],
+        .options-group input[type="checkbox"] {
+            margin-right: 10px;
+        }
+
+        .short-answer, .true-false-options {
+            padding: 10px 0;
+        }
+
+        .short-answer input[type="text"] {
+            width: 80%;
+            padding: 8px;
+            border: 1px solid var(--theme-accent);
+            border-radius: 4px;
+        }
+
+        /* --- Results Section --- */
+        #results-section {
+            margin-top: 40px;
+            padding: 30px;
+            background-color: var(--theme-primary);
+            color: white;
+            border-radius: var(--border-radius);
+            text-align: center;
+            display: none;
+        }
+        
+        #results-section h2 {
+            margin-top: 0;
+            border-bottom: 2px solid var(--theme-accent);
+            padding-bottom: 10px;
+        }
+        
+        #score-summary {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        /* --- Print Styles (Invisible in browser, activated when printing) --- */
+        @media print {
+            body {
+                background-color: white;
+                background-image: none; /* Disable emoji background for print */
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                padding: 10px;
+            }
+            #user-controls, .btn, #header-bar, .bouncing-ball { /* Hide bouncing balls on print */
+                display: none;
+            }
+            #results-section {
+                display: block !important;
+                color: var(--text-dark);
+                background-color: white;
+                border: 2px solid var(--theme-primary);
+            }
+            .question-section {
+                border: 1px dashed #aaa;
+                background: var(--bg-light); /* Solid background for print */
+                page-break-inside: avoid;
+            }
+            /* Show Answers on print */
+            .result-feedback {
+                display: block;
+                margin-top: 5px;
+                padding: 5px;
+                border-left: 3px solid;
+            }
+            .correct { border-color: var(--theme-secondary); color: var(--theme-secondary); }
+            .incorrect { border-color: #e74c3c; color: #e74c3c; }
+            .user-answer-display { font-style: italic; color: #555; }
+        }
+
+        /* --- Bouncing Balls CSS --- */
+        .bouncing-ball {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle at 30% 30%, #fff, var(--theme-accent));
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            animation: bounce 4s infinite ease-in-out alternate;
+            z-index: 1; /* Below container */
+        }
+
+        #ball-left {
+            left: -15px; /* Partially off-screen */
+            top: 20%;
+            animation-delay: 0s;
+        }
+
+        #ball-right {
+            right: -15px; /* Partially off-screen */
+            top: 60%;
+            animation-delay: 2s; /* Start at different times */
+        }
+
+        @keyframes bounce {
+            0%   { transform: translateY(0); }
+            50%  { transform: translateY(150px); } /* Bounce distance */
+            100% { transform: translateY(0); }
+        }
+
+        /* --- CSS Styling (End) --- */
+    </style>
+</head>
+<body>
+    <div class="bouncing-ball" id="ball-left"></div>
+    <div class="bouncing-ball" id="ball-right"></div>
+
+    <div class="container">
+        <div id="header-bar">
+            <h1>Multimedia Competency Quiz | බහුමාධ්‍ය නිපුණතා ප්‍රශ්නාවලිය</h1>
+            <div id="creator-info">
+                Developed 💡<br>
+                For Competency 5.0
+            </div>
+        </div>
+
+        <div id="user-controls">
+            <label id="name-label" for="user-name">Name / නම:</label>
+            <input type="text" id="user-name" placeholder="Enter your name / ඔබේ නම ඇතුළත් කරන්න">
+            <button class="btn btn-toggle" onclick="toggleLanguage()">🌐 සිංහල / English</button>
+            <button class="btn btn-primary" onclick="submitQuiz()">✅ Submit / ඉදිරිපත් කරන්න</button>
+            <button class="btn btn-secondary" onclick="resetQuiz()">🔄 Reset / නැවත සකසන්න</button>
+            <button class="btn btn-secondary" onclick="changeThemeColor()">🎨 Theme Color</button>
+            <button class="btn btn-secondary" onclick="printResults()">🖨️ Print/Save Marks</button>
+        </div>
+
+        <form id="quiz-form">
+            </form>
+
+        <div id="results-section">
+            <h2 id="results-header">Results | ප්‍රතිඵල</h2>
+            <p id="name-display"></p>
+            <p id="score-summary"></p>
+        </div>
+    </div>
+
+    <script>
+        /* --- JavaScript Logic (Start) --- */
+        let isSinhala = true; // Default language
+        let totalMaxPoints = 0;
+        let quizSubmitted = false;
+        
+        // --- Theme Colors ---
+        const themeColors = [
+            { primary: '#3498db', secondary: '#2ecc71', accent: '#f39c12', glow: '#f39c12' }, // Blue-Green-Orange
+            { primary: '#9b59b6', secondary: '#34495e', accent: '#f1c40f', glow: '#f1c40f' }, // Purple-DarkBlue-Yellow
+            { primary: '#e74c3c', secondary: '#27ae60', accent: '#3498db', glow: '#3498db' }, // Red-Green-Blue
+            { primary: '#1abc9c', secondary: '#2c3e50', accent: '#e67e22', glow: '#e67e22' }  // Teal-DarkGrey-Orange
+        ];
+        let currentThemeIndex = 0;
+
+        // --- Question Data (60 Questions) ---
+        const questions = [
+            // 5.1 Still Graphics (1-30)
+            // Raster vs Vector (MCQ/TF)
+            { id: 1, type: 'mcq', points: 5, text_en: 'What graphic type uses mathematical paths, allowing infinite scaling without quality loss?', text_si: 'ගුණාත්මක භාවය අඩුවීමකින් තොරව ඕනෑම ප්‍රමාණයකට පරිමාණය කළ හැකි ගණිතමය මාර්ග භාවිතා කරන ග්‍රැෆික් වර්ගය කුමක්ද?', options: [{ en: 'Raster', si: 'රාස්ටර්', value: 'A' }, { en: 'Vector', si: 'වෙක්ටර්', value: 'B', correct: true }], correct: 'B' },
+            { id: 2, type: 'tf', points: 5, text_en: 'A Bitmap image is composed of individual pixels.', text_si: 'බිට්මැප් රූපයක් තනි පික්සල වලින් සමන්විත වේ.', correct: 'T' },
+            { id: 3, type: 'mcq', points: 5, text_en: 'Which format is best for logos that need to be used on billboards and letterheads?', text_si: 'පුවරු සහ ලෙටර්හෙඩ් වල භාවිතා කිරීමට අවශ්‍ය ලාංඡන සඳහා වඩාත් සුදුසු ආකෘතිය කුමක්ද?', options: [{ en: 'JPG', si: 'JPG', value: 'A' }, { en: 'Vector (SVG/AI)', si: 'වෙක්ටර් (SVG/AI)', value: 'B', correct: true }], correct: 'B' },
+            { id: 4, type: 'short_answer', points: 5, text_en: 'What is the smallest unit of a raster image?', text_si: 'රාස්ටර් රූපයක කුඩාම ඒකකය කුමක්ද?', correct: ['Pixel', 'පික්සලය'] },
+            // Properties (MCQ/SA)
+            { id: 5, type: 'mcq', points: 5, text_en: 'What is the standard resolution (PPI) for high-quality printing?', text_si: 'උසස් තත්ත්වයේ මුද්‍රණය සඳහා සම්මත විභේදනය (PPI) කුමක්ද?', options: [{ en: '72 PPI', si: '72 PPI', value: 'A' }, { en: '300 DPI or higher', si: '300 DPI හෝ ඊට වැඩි', value: 'B', correct: true }], correct: 'B' },
+            { id: 6, type: 'tf', points: 5, text_en: 'Color depth is measured in bits.', text_si: 'වර්ණ ගැඹුර බිටු වලින් මනිනු ලැබේ.', correct: 'T' },
+            { id: 7, type: 'short_answer', points: 5, text_en: 'The density of pixels in an image is called its ______.', text_si: 'රූපයක පික්සල් ඝනත්වය හඳුන්වන්නේ කුමක් ලෙසද?', correct: ['Resolution', 'විභේදනය'] },
+            { id: 8, type: 'mcq', points: 5, text_en: 'Which color depth is commonly referred to as "True Color"?', text_si: '"සත්‍ය වර්ණ" ලෙස පොදුවේ හඳුන්වනු ලබන වර්ණ ගැඹුර කුමක්ද?', options: [{ en: '8-bit', si: '8-bit', value: 'A' }, { en: '24-bit', si: '24-bit', value: 'B', correct: true }], correct: 'B' },
+            // File Formats & Compression (MCQ/TF)
+            { id: 9, type: 'mcq', points: 5, text_en: 'Which image format supports millions of colors and partial transparency?', text_si: 'වර්ණ මිලියන ගණනක් සහ අර්ධ විනිවිදභාවය සඳහා සහාය දක්වන රූප ආකෘතිය කුමක්ද?', options: [{ en: 'JPG', si: 'JPG', value: 'A' }, { en: 'PNG', si: 'PNG', value: 'B', correct: true }], correct: 'B' },
+            { id: 10, type: 'tf', points: 5, text_en: 'Lossy compression permanently discards some data to reduce file size.', text_si: 'Lossy සම්පීඩනය ගොනු ප්‍රමාණය අඩු කිරීමට සමහර දත්ත ස්ථිරවම ඉවත් කරයි.', correct: 'T' },
+            { id: 11, type: 'short_answer', points: 5, text_en: 'Name the image format limited to 256 colors that supports animation.', text_si: 'සජීවීකරණය සඳහා සහාය දක්වන වර්ණ 256 කට සීමා වූ රූප ආකෘතිය නම් කරන්න.', correct: ['GIF'] },
+            { id: 12, type: 'mcq', points: 5, text_en: 'Which format is generally unsuitable for high-quality printing due to its lossy nature?', text_si: 'එහි Lossy ස්වභාවය නිසා උසස් තත්ත්වයේ මුද්‍රණය සඳහා පොදුවේ නුසුදුසු ආකෘතිය කුමක්ද?', options: [{ en: 'TIFF', si: 'TIFF', value: 'A' }, { en: 'JPG', si: 'JPG', value: 'B', correct: true }], correct: 'B' },
+            { id: 13, type: 'tf', points: 5, text_en: 'Lossless compression allows the original image to be perfectly reconstructed.', text_si: 'Lossless සම්පීඩනය මුල් රූපය පරිපූර්ණව ප්‍රතිනිර්මාණය කිරීමට ඉඩ සලසයි.', correct: 'T' },
+            { id: 14, type: 'mcq', points: 5, text_en: 'Which format is characterized by uncompressed, massive file sizes?', text_si: 'සම්පීඩනය නොකළ, විශාල ගොනු ප්‍රමාණයන්ගෙන් සංලක්ෂිත ආකෘතිය කුමක්ද?', options: [{ en: 'BMP', si: 'BMP', value: 'A', correct: true }, { en: 'PNG', si: 'PNG', value: 'B' }], correct: 'A' },
+            // Basic Operations (MCQ/SA)
+            { id: 15, type: 'short_answer', points: 5, text_en: 'What operation is used to trim the outer edges of an image?', text_si: 'රූපයක පිටත දාර කපා හැරීමට භාවිතා කරන මෙහෙයුම කුමක්ද?', correct: ['Crop', 'කප්පාදු කිරීම'] },
+            { id: 16, type: 'tf', points: 5, text_en: 'Working with layers means editing one element does not affect others.', text_si: 'ස්ථර සමඟ වැඩ කිරීම යනු එක් මූලද්‍රව්‍යයක් සංස්කරණය කිරීමෙන් අනෙක් ඒවාට බල නොපායි.', correct: 'T' },
+            { id: 17, type: 'mcq', points: 5, text_en: 'What term describes isolating a specific area of an image?', text_si: 'රූපයක නිශ්චිත ප්‍රදේශයක් වෙන් කිරීම විස්තර කරන පදය කුමක්ද?', options: [{ en: 'Scaling', si: 'පරිමාණය කිරීම', value: 'A' }, { en: 'Selection', si: 'තෝරාගැනීම', value: 'B', correct: true }], correct: 'B' },
+            { id: 18, type: 'short_answer', points: 5, text_en: 'Name a basic text effect used to enhance the appearance of text (e.g., outline, shadow).', text_si: 'පෙළෙහි පෙනුම වැඩි දියුණු කිරීමට භාවිතා කරන මූලික පෙළ ආචරණයක් නම් කරන්න (උදා: outline, shadow).', correct: ['Drop Shadow', 'Outline', 'Gradient', 'Shadow', 'ආචරණය', 'සෙවනැල්ල'] },
+            { id: 19, type: 'tf', points: 5, text_en: 'Scaling and resizing are exactly the same operation.', text_si: 'පරිමාණය කිරීම (Scaling) සහ ප්‍රමාණය වෙනස් කිරීම (Resizing) හරියටම එකම මෙහෙයුම වේ.', correct: 'F' },
+            { id: 20, type: 'mcq', points: 5, text_en: 'Which operation is fundamental to non-destructive editing in graphic software?', text_si: 'ග්‍රැෆික් මෘදුකාංගවල හානි නොවන සංස්කරණය සඳහා මූලික වන මෙහෙයුම කුමක්ද?', options: [{ en: 'Working with Layers', si: 'ස්ථර සමඟ වැඩ කිරීම', value: 'A', correct: true }, { en: 'Saving as JPG', si: 'JPG ලෙස සුරැකීම', value: 'B' }], correct: 'A' },
+            
+            // 5.2 Audio Content (31-45)
+            // Recording & Editing (MCQ/SA)
+            { id: 31, type: 'mcq', points: 5, text_en: 'Which editing action involves gradually increasing the volume at the start of a track?', text_si: 'ධාවන පථයක ආරම්භයේදී ශබ්ද පරිමාව ක්‍රමයෙන් වැඩි කිරීම සම්බන්ධ සංස්කරණ ක්‍රියාව කුමක්ද?', options: [{ en: 'Trimming', si: 'කප්පාදු කිරීම', value: 'A' }, { en: 'Fading In', si: 'Fading In', value: 'B', correct: true }], correct: 'B' },
+            { id: 32, type: 'short_answer', points: 5, text_en: 'What is the process of removing unwanted background hums from an audio track?', text_si: 'ශ්‍රව්‍ය ධාවන පථයකින් අනවශ්‍ය පසුබිම් ඝෝෂා ඉවත් කිරීමේ ක්‍රියාවලිය කුමක්ද?', correct: ['Noise Reduction', 'ශබ්ද අඩු කිරීම'] },
+            { id: 33, type: 'tf', points: 5, text_en: 'During audio editing, sound is typically displayed as a waveform.', text_si: 'ශ්‍රව්‍ය සංස්කරණයේදී, ශබ්දය සාමාන්‍යයෙන් තරංග රූපයක් (waveform) ලෙස ප්‍රදර්ශනය වේ.', correct: 'T' },
+            { id: 34, type: 'mcq', points: 5, text_en: 'What term describes removing everything *outside* a selected segment of audio?', text_si: 'තෝරාගත් ශ්‍රව්‍ය කොටසකින් *පිටත* ඇති සියල්ල ඉවත් කිරීම විස්තර කරන පදය කුමක්ද?', options: [{ en: 'Cutting', si: 'කැපීම', value: 'A' }, { en: 'Trimming', si: 'කප්පාදු කිරීම', value: 'B', correct: true }], correct: 'B' },
+            // Audio File Formats (MCQ/TF/SA)
+            { id: 35, type: 'mcq', points: 5, text_en: 'Which audio format is highly compressed (lossy) and widely used for music distribution?', text_si: 'කුමන ශ්‍රව්‍ය ආකෘතියද ඉහළින් සම්පීඩිත (Lossy) සහ සංගීත බෙදාහැරීම සඳහා බහුලව භාවිතා වන්නේ?', options: [{ en: 'WAV', si: 'WAV', value: 'A' }, { en: 'MP3', si: 'MP3', value: 'B', correct: true }], correct: 'B' },
+            { id: 36, type: 'tf', points: 5, text_en: 'WAV files are usually large because they store uncompressed, high-quality audio data.', text_si: 'WAV ගොනු සාමාන්‍යයෙන් විශාල වන්නේ ඒවා සම්පීඩනය නොකළ, උසස් තත්ත්වයේ ශ්‍රව්‍ය දත්ත ගබඩා කරන බැවිනි.', correct: 'T' },
+            { id: 37, type: 'short_answer', points: 5, text_en: 'Why might you convert a high-quality WAV file to MP3?', text_si: 'ඔබ උසස් තත්ත්වයේ WAV ගොනුවක් MP3 බවට පරිවර්තනය කරන්නේ ඇයි?', correct: ['Reduce file size', 'Smaller size', 'ගොනු ප්‍රමාණය අඩු කිරීමට', 'කුඩා ප්‍රමාණය'] },
+            { id: 38, type: 'mcq', points: 5, text_en: 'Converting audio files is often necessary to ensure what?', text_si: 'ශ්‍රව්‍ය ගොනු පරිවර්තනය කිරීම බොහෝ විට අවශ්‍ය වන්නේ කුමක් සහතික කිරීමටද?', options: [{ en: 'Higher bit depth', si: 'වැඩි බිටු ගැඹුරක්', value: 'A' }, { en: 'Compatibility', si: 'ගැළපුම', value: 'B', correct: true }], correct: 'B' },
+            { id: 39, type: 'tf', points: 5, text_en: 'All common audio formats use Lossless compression.', text_si: 'සියලුම පොදු ශ්‍රව්‍ය ආකෘති Lossless සම්පීඩනය භාවිතා කරයි.', correct: 'F' },
+            { id: 40, type: 'short_answer', points: 5, text_en: 'What audio format is best for professional editing where quality loss must be avoided?', text_si: 'ගුණාත්මක භාවය නැතිවීම වැළැක්විය යුතු වෘත්තීය සංස්කරණය සඳහා වඩාත් සුදුසු ශ්‍රව්‍ය ආකෘතිය කුමක්ද?', correct: ['WAV'] },
+            
+            // 5.3 Video Content (46-60)
+            // Editing & Manipulation (MCQ/TF)
+            { id: 46, type: 'mcq', points: 5, text_en: 'What is the final process of combining all video and audio elements into a single playable file?', text_si: 'සියලුම වීඩියෝ සහ ශ්‍රව්‍ය මූලද්‍රව්‍ය තනි ධාවනය කළ හැකි ගොනුවකට ඒකාබද්ධ කිරීමේ අවසාන ක්‍රියාවලිය කුමක්ද?', options: [{ en: 'Importing', si: 'ආනයනය කිරීම', value: 'A' }, { en: 'Rendering/Exporting', si: 'රැන්ඩර් කිරීම/නිර්යාත කිරීම', value: 'B', correct: true }], correct: 'B' },
+            { id: 47, type: 'tf', points: 5, text_en: 'Transitions are visual effects used *within* a single video clip.', text_si: 'සංක්‍රාන්ති (Transitions) යනු තනි වීඩියෝ ක්ලිප් එකක් *තුළ* භාවිතා කරන දෘශ්‍ය ප්‍රයෝග වේ.', correct: 'F' },
+            { id: 48, type: 'short_answer', points: 5, text_en: 'What is the most crucial step for removing unnecessary footage from a clip?', text_si: 'ක්ලිප් එකකින් අනවශ්‍ය දර්ශන ඉවත් කිරීම සඳහා වඩාත් තීරණාත්මක පියවර කුමක්ද?', correct: ['Trimming', 'Cutting', 'කප්පාදු කිරීම', 'කැපීම'] },
+            { id: 49, type: 'mcq', points: 5, text_en: 'The act of arranging clips in a specific order to create a narrative is called ______.', text_si: 'ආඛ්‍යානයක් නිර්මාණය කිරීම සඳහා ක්ලිප් නිශ්චිත අනුපිළිවෙලකට සකස් කිරීමේ ක්‍රියාව හැඳින්වෙන්නේ කුමක් ලෙසද?', options: [{ en: 'Sequencing', si: 'අනුක්‍රමණය', value: 'A', correct: true }, { en: 'Color Correction', si: 'වර්ණ නිවැරදි කිරීම', value: 'B' }], correct: 'A' },
+            { id: 50, type: 'tf', points: 5, text_en: 'Video editing involves manipulating multiple data streams (video, audio, etc.) in a container.', text_si: 'වීඩියෝ සංස්කරණයට කන්ටේනරයක බහු දත්ත ප්‍රවාහ (වීඩියෝ, ශ්‍රව්‍ය, ආදිය) හැසිරවීම ඇතුළත් වේ.', correct: 'T' },
+            { id: 51, type: 'short_answer', points: 5, text_en: 'What is the primary interface used to arrange video clips?', text_si: 'වීඩියෝ ක්ලිප් සකස් කිරීමට භාවිතා කරන ප්‍රාථමික අතුරු මුහුණත කුමක්ද?', correct: ['Timeline', 'කාල රේඛාව'] },
+            // Video File Formats (MCQ/TF)
+            { id: 52, type: 'mcq', points: 5, text_en: 'Which video format is the most popular due to its high quality and wide compatibility?', text_si: 'උසස් තත්ත්වයේ සහ පුළුල් ගැළපුම නිසා වඩාත් ජනප්‍රිය වීඩියෝ ආකෘතිය කුමක්ද?', options: [{ en: 'AVI', si: 'AVI', value: 'A' }, { en: 'MP4', si: 'MP4', value: 'B', correct: true }], correct: 'B' },
+            { id: 53, type: 'tf', points: 5, text_en: 'The MOV format was developed primarily by Microsoft.', text_si: 'MOV ආකෘතිය ප්‍රධාන වශයෙන් Microsoft විසින් සංවර්ධනය කරන ලදී.', correct: 'F' },
+            { id: 54, type: 'short_answer', points: 5, text_en: 'Video files are containers that hold multiple streams of data compressed using various ______.', text_si: 'වීඩියෝ ගොනු යනු විවිධ ______ භාවිතයෙන් සම්පීඩිත බහු දත්ත ප්‍රවාහ රඳවා තබා ගන්නා කන්ටේනර් ය.', correct: ['Codecs', 'කෝඩෙක්ස්'] },
+            { id: 55, type: 'mcq', points: 5, text_en: 'Why is MP4 generally preferred over AVI for web streaming?', text_si: 'වෙබ් ප්‍රවාහය සඳහා MP4 වලට වඩා AVI සාමාන්‍යයෙන් වඩාත් සුදුසු වන්නේ ඇයි?', options: [{ en: 'Smaller File Size (more efficient compression)', si: 'කුඩා ගොනු ප්‍රමාණය (වඩා කාර්යක්ෂම සම්පීඩනය)', value: 'A', correct: true }, { en: 'Higher Uncompressed Quality', si: 'සම්පීඩනය නොකළ ඉහළ ගුණාත්මක භාවය', value: 'B' }], correct: 'A' },
+            { id: 56, type: 'tf', points: 5, text_en: 'Color correction is a type of visual effect/filter applied to video.', text_si: 'වර්ණ නිවැරදි කිරීම යනු වීඩියෝවට යොදන දෘශ්‍ය ආචරණයක්/පෙරහනකි.', correct: 'T' },
+            { id: 57, type: 'short_answer', points: 5, text_en: 'What type of software is used to add titles and cut clips?', text_si: 'මාතෘකා එකතු කිරීමට සහ ක්ලිප් කැපීමට භාවිතා කරන මෘදුකාංග වර්ගය කුමක්ද?', correct: ['Video Editing Software', 'වීඩියෝ සංස්කරණ මෘදුකාංග'] },
+            { id: 58, type: 'mcq', points: 5, text_en: 'The act of placing separate audio (music) tracks alongside video clips is called ______.', text_si: 'වීඩියෝ ක්ලිප් සමඟ වෙනම ශ්‍රව්‍ය (සංගීත) ධාවන පථ තැබීම හඳුන්වන්නේ කුමක් ලෙසද?', options: [{ en: 'Audio Mixing', si: 'ශ්‍රව්‍ය මිශ්‍ර කිරීම', value: 'A' }, { en: 'Synchronization', si: 'සමමුහුර්ත කිරීම', value: 'B', correct: true }], correct: 'B' },
+            { id: 59, type: 'short_answer', points: 5, text_en: 'Which video codec is widely associated with the MP4 format?', text_si: 'MP4 ආකෘතිය සමඟ බහුලව සම්බන්ධ වී ඇති වීඩියෝ කෝඩෙක් එක කුමක්ද?', correct: ['H.264', 'H264'] },
+            { id: 60, type: 'tf', points: 5, text_en: 'Importing is the final step in the video editing process.', text_si: 'ආනයනය කිරීම (Importing) යනු වීඩියෝ සංස්කරණ ක්‍රියාවලියේ අවසාන පියවරයි.', correct: 'F' }
+        ];
+
+        // Calculate total max points once
+        totalMaxPoints = questions.reduce((sum, q) => sum + q.points, 0);
+
+        // --- Core Functions ---
+
+        function applyTheme(theme) {
+            document.documentElement.style.setProperty('--theme-primary', theme.primary);
+            document.documentElement.style.setProperty('--theme-secondary', theme.secondary);
+            document.documentElement.style.setProperty('--theme-accent', theme.accent);
+            document.documentElement.style.setProperty('--glow-color', theme.glow);
+            // Update ball color
+            document.getElementById('ball-left').style.background = `radial-gradient(circle at 30% 30%, #fff, ${theme.accent})`;
+            document.getElementById('ball-right').style.background = `radial-gradient(circle at 30% 30%, #fff, ${theme.accent})`;
+        }
+
+        function changeThemeColor() {
+            currentThemeIndex = (currentThemeIndex + 1) % themeColors.length;
+            applyTheme(themeColors[currentThemeIndex]);
+            localStorage.setItem('currentThemeIndex', currentThemeIndex);
+        }
+
+        function renderQuestions() {
+            const form = document.getElementById('quiz-form');
+            form.innerHTML = '';
+            
+            questions.forEach(q => {
+                const qText = isSinhala ? q.text_si : q.text_en;
+                let qHtml = `<div class="question-section" data-id="${q.id}">
+                                <div class="question-text">${q.id}. ${qText} (${isSinhala ? 'ලකුණු' : 'Points'}: ${q.points})</div>
+                                <div class="options-group">`;
+                
+                if (q.type === 'mcq') {
+                    q.options.forEach(opt => {
+                        const optText = isSinhala ? opt.si : opt.en;
+                        qHtml += `<label>
+                                    <input type="radio" name="q${q.id}" value="${opt.value}">
+                                    ${optText}
+                                  </label>`;
+                    });
+                } else if (q.type === 'tf') {
+                    qHtml += `<div class="true-false-options">
+                                <label>
+                                    <input type="radio" name="q${q.id}" value="T"> ${isSinhala ? 'සත්‍ය (True)' : 'True (සත්‍ය)'}
+                                </label>
+                                <label>
+                                    <input type="radio" name="q${q.id}" value="F"> ${isSinhala ? 'අසත්‍ය (False)' : 'False (අසත්‍ය)'}
+                                </label>
+                              </div>`;
+                } else if (q.type === 'short_answer') {
+                    const placeholder = isSinhala ? 'කෙටි පිළිතුරක් ඇතුළත් කරන්න...' : 'Enter a short answer...';
+                    qHtml += `<div class="short-answer">
+                                <input type="text" name="q${q.id}" placeholder="${placeholder}">
+                              </div>`;
+                }
+                
+                qHtml += `</div><div class="result-feedback" style="display:none;"></div></div>`;
+                form.innerHTML += qHtml;
+            });
+
+            // Restore previous answers if available
+            restoreAnswers();
+        }
+
+        function restoreAnswers() {
+            const savedAnswers = JSON.parse(localStorage.getItem('quizAnswers')) || {};
+            for (const key in savedAnswers) {
+                const input = document.querySelector(`[name="${key}"][value="${savedAnswers[key]}"]`);
+                if (input) {
+                    input.checked = true;
+                } else {
+                    const textInput = document.querySelector(`[name="${key}"][type="text"]`);
+                    if (textInput) {
+                        textInput.value = savedAnswers[key];
+                    }
+                }
+            }
+            const savedName = localStorage.getItem('userName');
+            if (savedName) {
+                document.getElementById('user-name').value = savedName;
+            }
+        }
+
+        function saveAnswers() {
+            const answers = {};
+            questions.forEach(q => {
+                let answer = null;
+                if (q.type === 'mcq' || q.type === 'tf') {
+                    const selected = document.querySelector(`input[name="q${q.id}"]:checked`);
+                    if (selected) answer = selected.value;
+                } else if (q.type === 'short_answer') {
+                    const input = document.querySelector(`input[name="q${q.id}"][type="text"]`);
+                    if (input) answer = input.value.trim();
+                }
+                if (answer) answers[`q${q.id}`] = answer;
+            });
+            localStorage.setItem('quizAnswers', JSON.stringify(answers));
+            localStorage.setItem('userName', document.getElementById('user-name').value.trim());
+        }
+
+        function checkAnswer(q, userAnswer) {
+            let isCorrect = false;
+            let feedback = '';
+            
+            if (!userAnswer || userAnswer.trim() === '') {
+                feedback = isSinhala ? 'පිළිතුරක් සපයා නැත.' : 'No answer provided.';
+                return { score: 0, isCorrect: false, feedback: feedback };
+            }
+
+            if (q.type === 'mcq' || q.type === 'tf') {
+                isCorrect = (userAnswer === q.correct);
+                feedback = isCorrect ? (isSinhala ? '✅ නිවැරදි පිළිතුරයි.' : '✅ Correct answer.') : (isSinhala ? `❌ වැරදි පිළිතුරයි. නිවැරදි පිළිතුර: ${q.correct}` : `❌ Incorrect. Correct answer: ${q.correct}`);
+            } else if (q.type === 'short_answer') {
+                const userLower = userAnswer.toLowerCase().trim();
+                const correctLower = Array.isArray(q.correct) ? q.correct.map(a => a.toLowerCase().trim()) : [q.correct.toLowerCase().trim()];
+                
+                // Check if the user answer contains any of the correct keywords/phrases
+                isCorrect = correctLower.some(c => userLower.includes(c));
+                
+                if (isCorrect) {
+                    feedback = isSinhala ? '✅ නිවැරදි පිළිතුරයි.' : '✅ Correct answer.';
+                } else {
+                    const displayCorrect = correctLower.join(', ');
+                    feedback = isSinhala ? `❌ වැරදි පිළිතුරයි. නිවැරදි වචන: ${displayCorrect}` : `❌ Incorrect. Correct keywords: ${displayCorrect}`;
+                }
+            }
+
+            const score = isCorrect ? q.points : 0;
+            return { score: score, isCorrect: isCorrect, feedback: feedback };
+        }
+        
+        function submitQuiz() {
+            if (quizSubmitted) return; // Prevent double submission
+
+            let totalScore = 0;
+            let answeredCount = 0;
+            saveAnswers(); // Save answers before grading
+
+            questions.forEach(q => {
+                const result = { score: 0, isCorrect: false, feedback: '' };
+                let userAnswer = null;
+
+                // Retrieve user answer
+                if (q.type === 'mcq' || q.type === 'tf') {
+                    const selected = document.querySelector(`input[name="q${q.id}"]:checked`);
+                    if (selected) userAnswer = selected.value;
+                } else if (q.type === 'short_answer') {
+                    const input = document.querySelector(`input[name="q${q.id}"][type="text"]`);
+                    if (input) userAnswer = input.value.trim();
+                }
+
+                if (userAnswer && userAnswer.trim() !== '') {
+                    answeredCount++;
+                }
+                
+                // Check answer and calculate score
+                Object.assign(result, checkAnswer(q, userAnswer));
+                totalScore += result.score;
+
+                // Display feedback
+                const qSection = document.querySelector(`.question-section[data-id="${q.id}"]`);
+                const feedbackDiv = qSection.querySelector('.result-feedback');
+                
+                feedbackDiv.textContent = result.feedback;
+                feedbackDiv.className = `result-feedback ${result.isCorrect ? 'correct' : 'incorrect'}`;
+                feedbackDiv.style.display = 'block';
+
+                // Add submitted class to question section to disable hover glow
+                qSection.classList.add('submitted');
+
+                // Disable inputs
+                qSection.querySelectorAll('input').forEach(input => input.disabled = true);
+            });
+            
+            // Display total results
+            const userName = document.getElementById('user-name').value.trim() || (isSinhala ? 'ආගන්තුකයා' : 'Guest');
+            
+            document.getElementById('name-display').textContent = `${isSinhala ? 'නම' : 'Name'}: ${userName}`;
+            document.getElementById('score-summary').innerHTML = `${isSinhala ? 'මුළු ලකුණු' : 'Total Score'}: <span style="font-size: 2em; color: var(--theme-accent);">${totalScore}</span> / ${totalMaxPoints}`;
+            document.getElementById('results-section').style.display = 'block';
+            
+            quizSubmitted = true;
+            document.querySelector('.btn-primary').disabled = true;
+            document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetQuiz() {
+            if (!confirm(isSinhala ? 'ඔබට සැබවින්ම ප්‍රශ්නාවලිය නැවත සැකසීමට අවශ්‍යද? මෙය සියලු පිළිතුරු මකා දමනු ඇත.' : 'Do you really want to reset the quiz? This will clear all answers.')) {
+                return;
+            }
+            
+            localStorage.removeItem('quizAnswers');
+            localStorage.removeItem('userName');
+            
+            document.getElementById('quiz-form').reset();
+            document.getElementById('user-name').value = '';
+            document.getElementById('results-section').style.display = 'none';
+            
+            // Re-enable inputs and remove feedback/submitted class
+            document.getElementById('quiz-form').querySelectorAll('input').forEach(input => input.disabled = false);
+            document.getElementById('quiz-form').querySelectorAll('.result-feedback').forEach(div => {
+                div.style.display = 'none';
+                div.innerHTML = ''; // Clear feedback
+            });
+            document.getElementById('quiz-form').querySelectorAll('.question-section').forEach(section => {
+                section.classList.remove('submitted');
+            });
+            
+            quizSubmitted = false;
+            document.querySelector('.btn-primary').disabled = false;
+
+            // Re-render to clear all dynamic states (like radio selections)
+            renderQuestions();
+        }
+
+        function toggleLanguage() {
+            isSinhala = !isSinhala;
+            document.documentElement.lang = isSinhala ? 'si' : 'en';
+            renderQuestions();
+            updateInterfaceText();
+            // Re-display results if submitted (to update language)
+            if (quizSubmitted) {
+                submitQuiz(); 
+            }
+        }
+        
+        function updateInterfaceText() {
+            document.getElementById('header-bar').querySelector('h1').textContent = isSinhala ? 'බහුමාධ්‍ය නිපුණතා ප්‍රශ්නාවලිය | Multimedia Competency Quiz' : 'Multimedia Competency Quiz | බහුමාධ්‍ය නිපුණතා ප්‍රශ්නාවලිය';
+            document.getElementById('name-label').textContent = isSinhala ? 'නම / Name:' : 'Name / නම:';
+            document.getElementById('user-name').placeholder = isSinhala ? 'ඔබේ නම ඇතුළත් කරන්න / Enter your name' : 'Enter your name / ඔබේ නම ඇතුළත් කරන්න';
+            document.querySelector('.btn-primary').innerHTML = isSinhala ? '✅ ඉදිරිපත් කරන්න' : '✅ Submit';
+            document.querySelector('.btn-secondary:nth-child(4)').innerHTML = isSinhala ? '🔄 නැවත සකසන්න' : '🔄 Reset';
+            document.querySelector('.btn-secondary:nth-child(5)').innerHTML = isSinhala ? '🎨 තේමා වර්ණය' : '🎨 Theme Color';
+            document.querySelector('.btn-secondary:nth-child(6)').innerHTML = isSinhala ? '🖨️ මුද්‍රණය/සුරකින්න' : '🖨️ Print/Save Marks';
+            document.getElementById('results-header').textContent = isSinhala ? 'ප්‍රතිඵල | Results' : 'Results | ප්‍රතිඵල';
+        }
+
+        function printResults() {
+            // Ensure grading is done before printing
+            if (!quizSubmitted) {
+                submitQuiz();
+            }
+            
+            // Add user answers to feedback divs for printing visibility
+            questions.forEach(q => {
+                const qSection = document.querySelector(`.question-section[data-id="${q.id}"]`);
+                const feedbackDiv = qSection.querySelector('.result-feedback');
+                let userAnswer = '';
+
+                if (q.type === 'mcq' || q.type === 'tf') {
+                    const selected = document.querySelector(`input[name="q${q.id}"]:checked`);
+                    userAnswer = selected ? selected.parentNode.textContent.trim() : (isSinhala ? 'පිළිතුරක් නැත' : 'No Answer');
+                } else if (q.type === 'short_answer') {
+                    const input = document.querySelector(`input[name="q${q.id}"][type="text"]`);
+                    userAnswer = input ? input.value.trim() : (isSinhala ? 'පිළිතුරක් නැත' : 'No Answer');
+                }
+                
+                // Prepend user answer to the feedback for printing
+                const userDisplay = `<div class="user-answer-display">${isSinhala ? 'ඔබේ පිළිතුර' : 'Your Answer'}: ${userAnswer}</div>`;
+                if (!feedbackDiv.innerHTML.includes('user-answer-display')) { // Prevent adding multiple times
+                    feedbackDiv.innerHTML = userDisplay + feedbackDiv.innerHTML;
+                }
+            });
+            
+            window.print();
+        }
+
+        // --- Initialization ---
+        window.onload = () => {
+            // Load saved theme if any
+            const savedThemeIndex = localStorage.getItem('currentThemeIndex');
+            if (savedThemeIndex !== null) {
+                currentThemeIndex = parseInt(savedThemeIndex);
+            }
+            applyTheme(themeColors[currentThemeIndex]);
+
+            renderQuestions();
+            updateInterfaceText();
+        };
+
+        /* --- JavaScript Logic (End) --- */
+    </script>
+</body>
+</html>
